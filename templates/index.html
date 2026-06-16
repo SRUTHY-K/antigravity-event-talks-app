@@ -130,6 +130,21 @@
                 </div>
 
                 <div class="action-controls">
+                    <!-- Theme Toggle Switch -->
+                    <div class="theme-toggle-container">
+                        <span class="theme-label" title="Dark Mode"><i class="fa-solid fa-moon"></i></span>
+                        <label class="switch" for="theme-toggle" aria-label="Toggle Light and Dark Mode">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="theme-label" title="Light Mode"><i class="fa-solid fa-sun"></i></span>
+                    </div>
+
+                    <!-- Export CSV Button -->
+                    <button id="export-csv-btn" class="btn btn-secondary" title="Export Current List to CSV" type="button">
+                        <i class="fa-solid fa-file-csv"></i> Export CSV
+                    </button>
+
                     <!-- Tweet Selected Button (Hidden by default, shown when items are selected) -->
                     <button id="tweet-selected-btn" class="btn btn-twitter" style="display: none;" type="button">
                         <i class="fa-brands fa-x-twitter"></i> Tweet Selected (0)

@@ -1111,3 +1111,166 @@ body::after {
         max-width: 90%;
     }
 }
+
+/* Theme Toggle Slider */
+.theme-toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+}
+.theme-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+}
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 18px;
+}
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    transition: .3s;
+}
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 12px;
+    width: 12px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+}
+input:checked + .slider {
+    background-color: var(--bq-teal);
+}
+input:checked + .slider:before {
+    transform: translateX(16px);
+}
+.slider.round {
+    border-radius: 20px;
+}
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* Light Theme Variables Override */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --card-bg-hover: rgba(255, 255, 255, 0.98);
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-hover: rgba(14, 165, 233, 0.45);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+}
+
+body.light-theme::before,
+body.light-theme::after {
+    opacity: 0.04;
+}
+
+body.light-theme .sidebar {
+    background-color: rgba(248, 250, 252, 0.95);
+    border-right-color: rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .top-bar {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .search-input {
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+body.light-theme .time-btn {
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+body.light-theme .filter-item:hover {
+    background: rgba(15, 23, 42, 0.02);
+}
+
+body.light-theme .filter-count {
+    background: rgba(15, 23, 42, 0.05);
+}
+
+body.light-theme .analytics-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .theme-toggle-container {
+    background-color: rgba(15, 23, 42, 0.03);
+}
+
+body.light-theme .slider {
+    background-color: rgba(15, 23, 42, 0.15);
+}
+
+body.light-theme .modal-container {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme .modal-title {
+    color: #0f172a;
+}
+
+body.light-theme .composer-textarea {
+    color: #0f172a;
+}
+
+body.light-theme .progress-ring-circle-bg {
+    stroke: rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .toast {
+    background-color: #ffffff;
+    border-color: rgba(0, 0, 0, 0.08);
+    border-left-color: var(--bq-teal);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body.light-theme .toast-body {
+    color: #0f172a;
+}
+
+body.light-theme .icon-btn {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme .icon-btn:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+}
+
+body.light-theme .card-body code {
+    background-color: rgba(15, 23, 42, 0.05);
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.08);
+}

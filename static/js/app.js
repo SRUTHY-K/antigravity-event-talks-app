@@ -52,9 +52,23 @@ if (progressCircle) {
 // Core Initialization
 // -------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     setupEventListeners();
     fetchReleases();
 });
+
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const themeToggle = document.getElementById('theme-toggle');
+    
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        if (themeToggle) themeToggle.checked = true;
+    } else {
+        document.body.classList.remove('light-theme');
+        if (themeToggle) themeToggle.checked = false;
+    }
+}
 
 function setupEventListeners() {
     // Search
@@ -93,6 +107,28 @@ function setupEventListeners() {
     // Refresh
     if (refreshBtn) {
         refreshBtn.addEventListener('click', fetchReleases);
+    }
+
+    // Export CSV
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', exportToCSV);
+    }
+
+    // Theme Toggle Switch
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+                showToast('Swapped to Light Theme', 'info');
+            } else {
+                document.body.classList.remove('light-theme');
+                localStorage.setItem('theme', 'dark');
+                showToast('Swapped to Dark Theme', 'info');
+            }
+        });
     }
 
     // Tweet Selected
@@ -672,4 +708,52 @@ function showToast(message, type = 'success') {
             toast.remove();
         }, 300);
     }, 4000);
+}
+
+// -------------------------------------------------------------
+// CSV Export Utility
+// -------------------------------------------------------------
+function exportToCSV() {
+    if (state.filteredUpdates.length === 0) {
+        showToast('No updates to export', 'error');
+        return;
+    }
+    
+    // Headers
+    const headers = ['Date', 'Category', 'Link', 'Content'];
+    
+    // Rows
+    const rows = state.filteredUpdates.map(u => {
+        // Escape content quotes and remove newlines for clean CSV lines
+        const sanitizedContent = u.textContent.replace(/"/g, '""').replace(/\r?\n|\r/g, ' ');
+        return [
+            u.titleDate,
+            u.type,
+            u.link,
+            sanitizedContent
+        ];
+    });
+    
+    // Combine CSV lines
+    const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(value => `"${value}"`).join(','))
+    ].join('\n');
+    
+    // Create Blob and trigger file download
+    try {
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `bigquery_release_notes_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showToast('CSV export successful!', 'success');
+    } catch (error) {
+        console.error('CSV Export Error: ', error);
+        showToast('Failed to export CSV', 'error');
+    }
 }
