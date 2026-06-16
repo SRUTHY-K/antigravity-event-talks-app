@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- SEO Meta Tags -->
+    <title>BigQuery Release Notes Tracker</title>
+    <meta name="description" content="A premium, interactive dashboard to browse, search, filter, and tweet the latest official release notes from Google Cloud BigQuery.">
+    <meta name="keywords" content="Google Cloud, BigQuery, Release Notes, Database, Updates, Developer Tools">
+    
+    <!-- FontAwesome CDN for Modern Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Local stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Left Panel -->
+        <aside class="sidebar">
+            <!-- Header Logo -->
+            <div class="logo-container">
+                <div class="logo-icon-wrapper">
+                    <div class="logo-dot"></div>
+                </div>
+                <div class="app-title-wrapper">
+                    <h1 class="app-title" id="main-title">BQ Release Tracker</h1>
+                    <span class="app-subtitle">Google Cloud BigQuery</span>
+                </div>
+            </div>
+
+            <!-- Search Field -->
+            <div class="sidebar-section">
+                <label for="search-input" class="section-title">Search Updates</label>
+                <div class="search-wrapper">
+                    <input type="text" id="search-input" class="search-input" placeholder="Search features, issues, dates...">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                </div>
+            </div>
+
+            <!-- Category Filter Checkboxes -->
+            <div class="sidebar-section">
+                <span class="section-title">Filter by Category</span>
+                <nav class="filter-list" aria-label="Category filter menu">
+                    <button class="filter-item" data-category="Feature" type="button">
+                        <div class="filter-label-wrapper">
+                            <span class="filter-checkbox"><i class="fa-solid fa-check"></i></span>
+                            <span class="filter-name">Features</span>
+                        </div>
+                        <span class="filter-count">0</span>
+                    </button>
+                    <button class="filter-item" data-category="Issue" type="button">
+                        <div class="filter-label-wrapper">
+                            <span class="filter-checkbox"><i class="fa-solid fa-check"></i></span>
+                            <span class="filter-name">Issues</span>
+                        </div>
+                        <span class="filter-count">0</span>
+                    </button>
+                    <button class="filter-item" data-category="Deprecation" type="button">
+                        <div class="filter-label-wrapper">
+                            <span class="filter-checkbox"><i class="fa-solid fa-check"></i></span>
+                            <span class="filter-name">Deprecations</span>
+                        </div>
+                        <span class="filter-count">0</span>
+                    </button>
+                    <button class="filter-item" data-category="Announcement" type="button">
+                        <div class="filter-label-wrapper">
+                            <span class="filter-checkbox"><i class="fa-solid fa-check"></i></span>
+                            <span class="filter-name">Announcements</span>
+                        </div>
+                        <span class="filter-count">0</span>
+                    </button>
+                    <button class="filter-item" data-category="Change" type="button">
+                        <div class="filter-label-wrapper">
+                            <span class="filter-checkbox"><i class="fa-solid fa-check"></i></span>
+                            <span class="filter-name">Changes</span>
+                        </div>
+                        <span class="filter-count">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Time Quick Filters -->
+            <div class="sidebar-section">
+                <span class="section-title">Time Period</span>
+                <div class="time-quick-grid">
+                    <button class="time-btn active" data-time="all" type="button">All Time</button>
+                    <button class="time-btn" data-time="7d" type="button">Last 7 Days</button>
+                    <button class="time-btn" data-time="30d" type="button">Last 30 Days</button>
+                    <button class="time-btn" data-time="90d" type="button">Last 90 Days</button>
+                </div>
+            </div>
+
+            <!-- Analytics Stats Summary Card -->
+            <div class="analytics-card">
+                <span class="analytics-title"><i class="fa-solid fa-chart-simple"></i> Feed Summary</span>
+                <div class="analytics-grid">
+                    <div class="stat-box">
+                        <span class="stat-value" id="stat-total">0</span>
+                        <span class="stat-label">Total Notes</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="stat-features">0</span>
+                        <span class="stat-label">Features</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="stat-issues">0</span>
+                        <span class="stat-label">Known Issues</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value"><i class="fa-solid fa-rss text-muted"></i></span>
+                        <span class="stat-label">Feed Active</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-panel">
+            <!-- Top Action Bar -->
+            <header class="top-bar">
+                <div class="top-bar-title-wrapper">
+                    <h2 class="top-bar-title">BigQuery Release Dashboard</h2>
+                    <div class="feed-status">
+                        <span class="status-dot"></span> Live Atom Feed Feed
+                        <span style="color: var(--text-muted)">|</span>
+                        <span>Last Checked: <strong id="last-updated-time">Never</strong></span>
+                    </div>
+                </div>
+
+                <div class="action-controls">
+                    <!-- Tweet Selected Button (Hidden by default, shown when items are selected) -->
+                    <button id="tweet-selected-btn" class="btn btn-twitter" style="display: none;" type="button">
+                        <i class="fa-brands fa-x-twitter"></i> Tweet Selected (0)
+                    </button>
+                    
+                    <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes Feed" type="button">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh Feed
+                    </button>
+                </div>
+            </header>
+
+            <!-- Release Notes Dynamic Content Feed -->
+            <div class="feed-content" id="feed-content">
+                <!-- Initialized with loading skeleton on start -->
+                <div class="loading-state">
+                    <div class="state-icon-wrapper loading-icon">
+                        <i class="fa-solid fa-circle-notch spinner"></i>
+                    </div>
+                    <div class="state-title">Retrieving Release Notes</div>
+                    <div class="state-desc">Connecting to Google Cloud RSS feeds to fetch the latest updates for Google BigQuery...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Twitter Composer Modal Overlay -->
+    <div class="modal-overlay" id="tweet-modal" role="dialog" aria-modal="true" aria-labelledby="modal-composer-title">
+        <div class="modal-container">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-composer-title"><i class="fa-brands fa-x-twitter"></i> Draft Tweet</span>
+                <button class="modal-close" id="modal-close" aria-label="Close Composer Modal" type="button">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="modal-composer">
+                <div class="composer-avatar">BQ</div>
+                <div class="composer-body">
+                    <textarea class="composer-textarea" id="composer-textarea" placeholder="What's happening? Compose your update tweet..."></textarea>
+                    
+                    <div class="composer-footer">
+                        <div class="char-counter-wrapper">
+                            <div class="progress-ring-container">
+                                <svg class="progress-ring" width="30" height="30">
+                                    <circle class="progress-ring-circle-bg" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                                    <circle class="progress-ring-circle" stroke-width="2.5" fill="transparent" r="11" cx="15" cy="15"/>
+                                </svg>
+                            </div>
+                            <span class="char-count-text" id="char-count">280</span>
+                        </div>
+                        <button class="btn btn-twitter" id="send-tweet-btn" type="button">
+                            Tweet on X <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Layer -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <!-- Core Controller Import -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
